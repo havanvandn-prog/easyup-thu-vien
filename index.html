@@ -265,8 +265,12 @@ function previewBridge(version) {
   const count = dialog.querySelector('.experience-gallery-count');
   const send = (payload) => parent.postMessage({easyup: version, ...payload}, '*');
 
-  function mark(target) {
+  function clearMark() {
     section.querySelector('.easyup-preview-target')?.classList.remove('easyup-preview-target');
+  }
+
+  function mark(target) {
+    clearMark();
     target.classList.add('easyup-preview-target');
     const bounds = target.getBoundingClientRect();
     if (bounds.top < 0 || bounds.bottom > innerHeight) {
@@ -322,10 +326,19 @@ function previewBridge(version) {
 
   new MutationObserver(() => {
     const index = Number.parseInt(count.textContent, 10) - 1;
-    if (dialog.open && photos[index]) send({type: 'photo', index});
+    if (dialog.open && photos[index]) {
+      clearMark();
+      send({type: 'photo', index});
+    }
   }).observe(count, {childList:true, subtree:true, characterData:true});
   dialog.addEventListener('close', () => {
-    if (!dialog.open) send({type: 'album-closed'});
+    if (dialog.open) return;
+    if (photoTab.getAttribute('aria-selected') === 'true') {
+      const photo = photos[Number.parseInt(count.textContent, 10) - 1];
+      if (photo?.getClientRects().length) mark(photo);
+      else clearMark();
+    }
+    send({type: 'album-closed'});
   });
   send({type: 'ready'});
 }
