@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn chỉnh thư viện EasyUp English</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#24202a;background:#f8f6f7;--red:#a91033;--line:#e5dce0;--muted:#625863}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--red);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+main{width:min(800px,100% - 32px);margin:32px auto 48px}
+h1,h2,p,ol,ul{margin:0}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.13;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.25}
+header{display:grid;gap:12px;padding:0 0 22px}
+header p{max-width:64ch;color:var(--muted)}
+.primary{width:fit-content;padding:9px 15px;border-radius:9px;background:var(--red);color:white;text-decoration:none;font-weight:700}
+.card{border:1px solid var(--line);background:white;border-radius:14px;padding:clamp(16px,3vw,26px);display:grid;gap:16px;margin-bottom:14px}
+section section,details{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+summary{cursor:pointer;font-weight:700}
+ul,ol{padding-left:20px}
+li+li{margin-top:6px}
+details p{margin-top:7px}
+code{font:0.88em ui-monospace,monospace;overflow-wrap:anywhere;background:#f8f1f4;padding:2px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hướng dẫn chỉnh thư viện EasyUp English</h1>
+    <p>Thay ảnh lớp học, video hoặc ảnh bìa rồi đưa thư viện đã chỉnh trở lại LadiPage.</p>
+    <a class="primary" href="./">Mở công cụ chỉnh thư viện</a>
+  </header>
+
+  <section class="card" aria-labelledby="edit">
+    <h2 id="edit">Chỉnh ảnh và video</h2>
+    <ol>
+      <li>Mở công cụ, bấm <strong>Mở file thư viện HTML</strong> và chọn <code>easyup-thu-vien-ladipage.html</code> được bàn giao. Nếu bạn từng chỉnh, chọn bản HTML mới nhất đã tải xuống.</li>
+      <li>Ở tab <strong>Hình ảnh</strong>, bấm vào ảnh muốn thay rồi chọn <strong>Chọn ảnh mới</strong>. Công cụ nhận JPG, PNG, WebP và GIF. Sửa ô <strong>Chú thích ảnh</strong> nếu nội dung ảnh đã đổi.</li>
+      <li>Ở tab <strong>Video</strong>, chọn video số 1 hoặc 2 rồi bấm <strong>Chọn video MP4 mới</strong>. Bạn cũng có thể điền link MP4 trực tiếp bắt đầu bằng HTTPS và bấm <strong>Áp dụng</strong>. Dùng <strong>Đổi ảnh bìa</strong> để thay ảnh đại diện của video.</li>
+      <li>Đổi giữa <strong>Máy tính</strong> và <strong>Điện thoại</strong> để xem trước. Nếu sửa ảnh ở cuối danh sách, bấm <strong>Xem tất cả 12 ảnh</strong> trong bản xem trước. Nếu sửa video, mở tab <strong>Video thực tế</strong> và bấm phát thử.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="publish">
+    <h2 id="publish">Chèn lại vào LadiPage</h2>
+    <ol>
+      <li>Bấm <strong>Tải HTML</strong> để lưu bản vừa chỉnh cho lần sau.</li>
+      <li>Bấm <strong>Sao chép mã chèn</strong>. Mở landing page trong trình chỉnh sửa LadiPage, tìm khối HTML đang chứa thư viện EasyUp English và thay toàn bộ nội dung trong khối đó bằng mã vừa sao chép.</li>
+      <li>Dùng chức năng xem trước của LadiPage để mở album và phát thử video. Khi đã kiểm tra xong, xuất bản lại landing page.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="issues">
+    <h2 id="issues">Khi cần xử lý lỗi</h2>
+    <details>
+      <summary>Trình duyệt không cho sao chép mã</summary>
+      <p>Bấm <strong>Tải mã chèn</strong> trong hộp thoại. Mở file <code>easyup-ma-chen-ladipage.html</code> bằng Notepad hoặc trình soạn thảo văn bản rồi sao chép toàn bộ nội dung vào khối HTML.</p>
+    </details>
+    <details>
+      <summary>Video từ link không phát</summary>
+      <p>Mở link bằng một cửa sổ riêng tư để kiểm tra quyền truy cập. Dùng đường dẫn mở trực tiếp tới tệp MP4, hoặc chọn tệp MP4 từ máy.</p>
+    </details>
+    <details>
+      <summary>Mở lại công cụ thấy màn hình chọn file</summary>
+      <p>Công cụ đọc tệp trong phiên đang mở. Chọn lại bản HTML mới nhất đã tải xuống để tiếp tục chỉnh.</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
