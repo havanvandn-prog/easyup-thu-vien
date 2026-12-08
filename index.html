@@ -49,7 +49,7 @@ dialog p{margin:8px 0 14px}
 [hidden]{display:none!important}
 @media(max-width:760px){.shell{width:calc(100% - 24px)}main{grid-template-columns:minmax(0,1fr)}.media-list{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .help-link{color:var(--red);font-weight:650;text-underline-offset:3px;padding:5px}
-.start-panel{padding:20px;display:grid;gap:12px;justify-items:start}
+.preview-selection{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .compare-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 16px;border-bottom:1px solid var(--line)}
 .compare-bar button{padding:5px 9px;font-size:13px}
 main{margin-top:16px}
@@ -70,14 +70,9 @@ main{margin-top:16px}
 </header>
 <p id="status" class="status" role="status"></p>
 <main id="workspace">
-<section id="start-panel" class="panel start-panel" aria-labelledby="start-heading">
-  <h2 id="start-heading">Chỉnh thư viện của bạn</h2>
-  <p>Chọn file <strong>easyup-thu-vien-ladipage.html</strong> được bàn giao hoặc bản HTML bạn đã tải ở lần chỉnh trước.</p>
-  <button id="start-open" class="primary" type="button">Chọn file HTML từ máy</button>
-  <p class="hint">Khung xem trước đang dùng ảnh và video minh họa. File của bạn được đọc ngay trong trình duyệt.</p>
-</section>
-  <section id="edit-panel" class="panel sidebar" aria-labelledby="library-heading" hidden>
-    <h2 id="library-heading">Chọn mục cần thay</h2>
+  <section class="panel sidebar" aria-labelledby="library-heading">
+    <h2 id="library-heading">Chọn ảnh hoặc video</h2>
+    <p id="demo-note" class="hint">Bạn đang chỉnh thư viện minh họa. Mở file HTML thư viện để chỉnh nội dung thật và xuất mã.</p>
     <div class="tabs" aria-label="Loại nội dung">
       <button id="photos" type="button" aria-pressed="true">Hình ảnh</button>
       <button id="videos" type="button" aria-pressed="false">Video</button>
@@ -109,8 +104,11 @@ main{margin-top:16px}
       </div>
     </div>
     <div class="compare-bar">
-      <p id="preview-item" class="hint"></p>
-      <div id="compare" class="tabs" role="group" aria-label="Đối chiếu phiên bản" hidden>
+      <div class="preview-selection">
+        <p id="preview-item" class="hint"></p>
+        <button id="quick-replace" class="primary" type="button">Thay ảnh đang chọn</button>
+      </div>
+      <div id="compare" class="tabs" role="group" aria-label="Đối chiếu phiên bản">
         <button id="compare-original" type="button" aria-pressed="false">Bản gốc</button>
         <button id="compare-current" type="button" aria-pressed="true">Bản đang chỉnh</button>
       </div>
@@ -147,7 +145,9 @@ const preview = byId('preview');
 const library = byId('media-list');
 let mode = 'photos';
 let selected = {photos: 0, videos: 0};
-let media;
+let media = JSON.parse(byId('demo-media').textContent);
+let libraryLoaded = false;
+byId('demo-media').remove();
 let working = false;
 let dirty = false;
 let output = '';
@@ -357,11 +357,12 @@ function describePreview() {
   const item = (mode === 'photos' ? 'Ảnh ' : 'Video ') + (selected[mode] + 1);
   const inAlbum = mode === 'photos' && (albumOpen || selected.photos >= 8);
   byId('preview-item').textContent = item + (inAlbum ? ' · Trong album' : '');
+  byId('quick-replace').textContent = 'Thay ' + item.toLowerCase();
 }
 
 function renderPreview() {
   describePreview();
-  const documentHtml = !media ? demoOutput : previewSource === 'original' ? originalOutput : output;
+  const documentHtml = previewSource === 'original' ? originalOutput : output;
   if (documentHtml === displayedOutput) {
     syncPreview();
     return;
@@ -395,7 +396,7 @@ window.addEventListener('message', (event) => {
   } else {
     return;
   }
-  if (media) renderControls();
+  renderControls();
   describePreview();
 });
 
@@ -408,7 +409,7 @@ byId('compare-original').onclick = () => compare('original');
 byId('compare-current').onclick = () => compare('current');
 
 function update(message, refreshControls = true) {
-  dirty = true;
+  dirty = libraryLoaded;
   previewSource = 'current';
   output = buildHtml(media);
   if (refreshControls) renderControls();
@@ -501,8 +502,8 @@ function checkImported(part) {
 
 function lockControls(locked) {
   working = locked;
-  document.querySelectorAll('header button, .sidebar button, .sidebar input, #start-open').forEach((control) => {
-    control.disabled = locked || (!media && ['copy', 'download'].includes(control.id));
+  document.querySelectorAll('header button, .sidebar button, .sidebar input, #quick-replace').forEach((control) => {
+    control.disabled = locked || (!libraryLoaded && ['copy', 'download'].includes(control.id));
   });
 }
 
@@ -529,8 +530,8 @@ onFile(byId('open-file'), async (file) => {
   const next = readMedia(container.content);
   checkImported(next);
   media = next;
-  byId('start-panel').hidden = true;
-  byId('edit-panel').hidden = false;
+  libraryLoaded = true;
+  byId('demo-note').hidden = true;
   byId('compare').hidden = false;
   byId('open').classList.remove('primary');
   byId('download').classList.add('primary');
@@ -569,8 +570,7 @@ byId('open').onclick = () => {
     byId('open-file').click();
   }
 };
-byId('start-open').onclick = () => byId('open-file').click();
-byId('replace').onclick = () => {
+byId('replace').onclick = byId('quick-replace').onclick = () => {
   mediaInput.accept = mode === 'photos' ? imageTypes.join(',') : 'video/mp4,.mp4';
   mediaInput.click();
 };
@@ -658,9 +658,9 @@ byId('download-code').onclick = () => {
   byId('clipboard-help').close();
 };
 
-const demoOutput = buildHtml(JSON.parse(byId('demo-media').textContent));
-byId('demo-media').remove();
-renderPreview();
+output = buildHtml(media);
+originalOutput = output;
+switchMode('photos');
 </script>
 </body>
 </html>
